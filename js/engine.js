@@ -102,7 +102,14 @@
    *   offsets: [{initial, amount, freq}]  (any length; index 0 = joint, receives paused investing),
    *   strategy: 'keep'|'payoff',          (what happens when offsets reach the loan balance)
    *   savingsRate (decimal),               (earned by cash once the loan is gone)
-   *   invest: {initial, amount, freq, startYears, returnRate (decimal), redirectAfterPayoff},
+   *   invest: {
+   *     people: [{initial, amount, freq, startYears, returnRate (decimal), pauseOffset}],
+   *              (one entry per investor; while paused, their contribution goes to offsets[pauseOffset])
+   *     offsetOwner: [investorIndex|null per offset]  (whose investments a redirected offset deposit
+   *              goes to; null = shared by `split`),
+   *     split: [share per investor] (for shared money: joint deposits and freed-up repayments),
+   *     redirectAfterPayoff,
+   *   },
    *   horizonYears
    * }
    */
@@ -112,9 +119,14 @@
     const maxDays = Math.round(MAX_YEARS * YEAR_DAYS);
     const horizonDays = Math.round(Math.min(MAX_YEARS, Math.max(0, cfg.horizonYears || 0)) * YEAR_DAYS);
     const termMonths = Math.max(1, Math.round(cfg.termYears * 12));
-    const inv = cfg.invest || { initial: 0, amount: 0, freq: 'monthly', startYears: Infinity, returnRate: 0 };
-    const investStartDay = isFinite(inv.startYears) ? Math.round(Math.max(0, inv.startYears) * YEAR_DAYS) : Infinity;
-    const invDaily = Math.pow(1 + (inv.returnRate || 0), 1 / 365) - 1;
+    const inv = cfg.invest || {};
+    const investors = inv.people || [];
+    const nInv = investors.length;
+    const startDays = investors.map(p => (isFinite(p.startYears) ? Math.round(Math.max(0, p.startYears) * YEAR_DAYS) : Infinity));
+    const invDaily = investors.map(p => Math.pow(1 + (p.returnRate || 0), 1 / 365) - 1);
+    const split = investors.map((_, i) => (inv.split && isFinite(inv.split[i]) ? inv.split[i] : 1 / Math.max(1, nInv)));
+    const owner = inv.offsetOwner || [];
+    const canRedirect = !!inv.redirectAfterPayoff && nInv > 0;
     const savDaily = Math.pow(1 + (cfg.savingsRate || 0), 1 / 365) - 1;
     const changes = cfg.rateChanges || [];
     const offsetCfg = cfg.offsets || [];
@@ -126,7 +138,7 @@
     let repayment = periodicFromMonthly(pmt(balance, rate, termMonths), cfg.freq, cfg.method);
     const initialRepayment = repayment;
     const offs = offsetCfg.map(o => Math.max(0, o.initial || 0));
-    let invest = Math.max(0, inv.initial || 0);
+    const invs = investors.map(p => Math.max(0, p.initial || 0));
     let investContrib = 0;
     let cash = 0;                  // freed-up cash after the loan is gone (if not invested)
     let paidOff = balance <= 0;
@@ -141,12 +153,20 @@
     const snaps = [];
 
     const sumOffs = () => { let s = 0; for (let i = 0; i < offs.length; i++) s += offs[i]; return s; };
+    const sumInv = () => { let s = 0; for (let i = 0; i < nInv; i++) s += invs[i]; return s; };
+    // Put money into investments: one person's, or shared by the split.
+    const addInvest = (amount, who) => {
+      investContrib += amount;
+      if (who != null && who >= 0 && who < nInv) { invs[who] += amount; return; }
+      for (let i = 0; i < nInv; i++) invs[i] += amount * split[i];
+    };
     const snap = (day) => {
       const off = sumOffs();
+      const invest = sumInv();
       snaps.push({
         day, t: day / YEAR_DAYS, m: monthsElapsed,
         balance: Math.max(0, balance),
-        offsets: offs.slice(), offset: off, invest, cash,
+        offsets: offs.slice(), offset: off, invest, invests: invs.slice(), cash,
         rate, repayment: paidOff ? 0 : repayment,
         cumInterest: interestPaid, cumRepaid: repaid,
         net: off + invest + cash - Math.max(0, balance),
@@ -158,17 +178,22 @@
       // 1. Savings land (payday). Once the loan is gone, or already fully covered by the offsets
       //    (extra offset money earns nothing), they can be redirected to investments.
       const covered = paidOff || (interestFreeDay !== null && sumOffs() >= balance + accrued);
-      const redirect = covered && inv.redirectAfterPayoff;
+      const redirect = covered && canRedirect;
       for (let i = 0; i < offsetCfg.length; i++) {
         const o = offsetCfg[i];
         if (o.amount && isDue(o.freq, day, monthly)) {
-          if (redirect) { invest += o.amount; investContrib += o.amount; } else offs[i] += o.amount;
+          if (redirect) addInvest(o.amount, owner[i]); else offs[i] += o.amount;
         }
       }
-      if (inv.amount && isDue(inv.freq, day, monthly)) {
-        if (day >= investStartDay || redirect) { invest += inv.amount; investContrib += inv.amount; }
-        else if (offs.length) offs[0] += inv.amount;   // paused: same money sits in the joint offset
-        else cash += inv.amount;
+      for (let k = 0; k < nInv; k++) {
+        const p = investors[k];
+        if (!p.amount || !isDue(p.freq, day, monthly)) continue;
+        if (day >= startDays[k] || redirect) addInvest(p.amount, k);
+        else {
+          // paused: the same money sits in an offset instead (their own, by default)
+          const to = p.pauseOffset != null && p.pauseOffset < offs.length ? p.pauseOffset : 0;
+          if (offs.length) offs[to] += p.amount; else cash += p.amount;
+        }
       }
 
       // 2. Loan repayment (or, once paid off, the freed-up repayment amount).
@@ -180,12 +205,12 @@
             paidOff = true; payoffDay = day;
             // The rest of this final repayment is money the household still has.
             const left = repayment - owing;
-            if (inv.redirectAfterPayoff) { invest += left; investContrib += left; } else cash += left;
+            if (canRedirect) addInvest(left, null); else cash += left;
           } else {
             balance -= repayment; repaid += repayment;
           }
         } else if (payoffDay < day) {
-          if (inv.redirectAfterPayoff) { invest += repayment; investContrib += repayment; } else cash += repayment;
+          if (canRedirect) addInvest(repayment, null); else cash += repayment;
         }
       }
 
@@ -225,7 +250,7 @@
       }
 
       // 6. Growth on investments, and on cash once it's no longer offsetting a loan.
-      invest *= 1 + invDaily;
+      for (let k = 0; k < nInv; k++) invs[k] *= 1 + invDaily[k];
       if (paidOff) {
         cash *= 1 + savDaily;
         for (let i = 0; i < offs.length; i++) offs[i] *= 1 + savDaily;

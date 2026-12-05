@@ -372,7 +372,7 @@
   <!-- ===================== INVEST ===================== -->
   <section class="view" id="view-invest" aria-labelledby="h-invest">
     <h2 class="view-title" id="h-invest">Investing vs paying down</h2>
-    <p class="view-sub">Money you invest comes out of the same budget. While investing is paused, it goes into the joint offset instead.</p>
+    <p class="view-sub">Each of you can invest separately, with your own balance, amount, pause and expected return. While someone’s investing is paused, that money goes into their own offset instead.</p>
 
     <div class="card">
       <div class="card-body">
@@ -380,25 +380,57 @@
           <input type="checkbox" data-bind="invest.enabled" data-type="bool" />
           <span>Include investing in the plan</span>
         </label>
-        <div class="grid-2">
-          <label class="field">
-            <span class="field-label">Invest</span>
-            <span class="input-wrap"><span class="affix">$</span><input data-bind="invest.amount" data-type="money" inputmode="decimal" /></span>
-          </label>
-          <label class="field"><span class="field-label">Every</span>
-            <select data-bind="invest.freq" data-type="select"><option value="weekly">Week</option><option value="fortnightly">Fortnight</option><option value="monthly">Month</option></select></label>
-          <label class="field">
-            <span class="field-label">Pause investing for the first</span>
-            <span class="input-wrap"><input data-bind="invest.startYears" data-type="number" inputmode="decimal" step="0.5" /><span class="affix">years</span></span>
-          </label>
-          <label class="field">
-            <span class="field-label">Already invested</span>
-            <span class="input-wrap"><span class="affix">$</span><input data-bind="invest.initial" data-type="money" inputmode="decimal" /></span>
-          </label>
-          <label class="field">
-            <span class="field-label">Expected return <small>(after tax &amp; fees)</small></span>
-            <span class="input-wrap"><input data-bind="invest.returnRate" data-type="number" inputmode="decimal" step="0.1" /><span class="affix">% p.a.</span></span>
-          </label>
+        <div class="offset-block">
+          <div class="offset-head"><span class="swatch" style="--c: var(--s-p1)"></span><span><span data-out="p1Name">Person 1</span>’s investing</span></div>
+          <div class="grid-2">
+            <label class="field">
+              <span class="field-label">Already invested</span>
+              <span class="input-wrap"><span class="affix">$</span><input data-bind="invest.people.0.initial" data-type="money" inputmode="decimal" /></span>
+            </label>
+            <label class="field">
+              <span class="field-label">Return <small>(after tax, p.a.)</small></span>
+              <span class="input-wrap"><input data-bind="invest.people.0.returnRate" data-type="number" inputmode="decimal" step="0.1" /><span class="affix">% p.a.</span></span>
+            </label>
+          </div>
+          <div class="grid-3" style="margin-top:12px">
+            <label class="field">
+              <span class="field-label">Invest</span>
+              <span class="input-wrap"><span class="affix">$</span><input data-bind="invest.people.0.amount" data-type="money" inputmode="decimal" /></span>
+            </label>
+            <label class="field"><span class="field-label">Every</span>
+              <select data-bind="invest.people.0.freq" data-type="select"><option value="weekly">Week</option><option value="fortnightly">Fortnight</option><option value="monthly">Month</option></select></label>
+            <label class="field">
+              <span class="field-label">Pause first</span>
+              <span class="input-wrap"><input data-bind="invest.people.0.startYears" data-type="number" inputmode="decimal" step="0.5" /><span class="affix">yrs</span></span>
+            </label>
+          </div>
+        </div>
+        <div class="offset-block">
+          <div class="offset-head"><span class="swatch" style="--c: var(--s-p2)"></span><span><span data-out="p2Name">Person 2</span>’s investing</span></div>
+          <div class="grid-2">
+            <label class="field">
+              <span class="field-label">Already invested</span>
+              <span class="input-wrap"><span class="affix">$</span><input data-bind="invest.people.1.initial" data-type="money" inputmode="decimal" /></span>
+            </label>
+            <label class="field">
+              <span class="field-label">Return <small>(after tax, p.a.)</small></span>
+              <span class="input-wrap"><input data-bind="invest.people.1.returnRate" data-type="number" inputmode="decimal" step="0.1" /><span class="affix">% p.a.</span></span>
+            </label>
+          </div>
+          <div class="grid-3" style="margin-top:12px">
+            <label class="field">
+              <span class="field-label">Invest</span>
+              <span class="input-wrap"><span class="affix">$</span><input data-bind="invest.people.1.amount" data-type="money" inputmode="decimal" /></span>
+            </label>
+            <label class="field"><span class="field-label">Every</span>
+              <select data-bind="invest.people.1.freq" data-type="select"><option value="weekly">Week</option><option value="fortnightly">Fortnight</option><option value="monthly">Month</option></select></label>
+            <label class="field">
+              <span class="field-label">Pause first</span>
+              <span class="input-wrap"><input data-bind="invest.people.1.startYears" data-type="number" inputmode="decimal" step="0.5" /><span class="affix">yrs</span></span>
+            </label>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:4px">
           <div class="field">
             <span class="field-label">Offset “return” <small>(tax-free)</small></span>
             <div class="readout" data-out="offsetReturn">–</div>
@@ -406,7 +438,7 @@
         </div>
         <label class="field field-inline">
           <input type="checkbox" data-bind="invest.redirectAfterPayoff" data-type="bool" />
-          <span>Once the loan is gone, invest everything that used to go to it</span>
+          <span>Once the offsets cover the loan, invest everything that used to go to it <small>(shared money split by your joint-cost split)</small></span>
         </label>
         <p class="hint">Every dollar in the offset “earns” the loan rate, tax-free and risk-free. Investing only wins if the after-tax return beats it over your timeframe.</p>
       </div>
@@ -425,6 +457,13 @@
       <div class="card-head static"><span class="card-title">Your plan: where the money sits</span></div>
       <ul class="legend" id="legend-investMix"></ul>
       <div class="chart-box"><canvas id="chart-investMix" role="img" aria-label="Investments, cash and loan over time"></canvas></div>
+    </article>
+
+    <article class="card chart-card">
+      <div class="card-head static"><span class="card-title">Investments by person</span></div>
+      <p class="chart-sub" data-out="investByPersonSub"></p>
+      <ul class="legend" id="legend-investPeople"></ul>
+      <div class="chart-box"><canvas id="chart-investPeople" role="img" aria-label="Each person's investment balance over time"></canvas></div>
     </article>
 
     <details class="card">

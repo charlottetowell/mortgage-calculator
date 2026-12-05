@@ -22,7 +22,14 @@
     strategy: 'keep',
     savingsRate: 0,
     horizonYears: 30,
-    invest: { enabled: false, initial: 0, amount: 1000, freq: 'monthly', startYears: 2, returnRate: 7, redirectAfterPayoff: true },
+    invest: {
+      enabled: false,
+      redirectAfterPayoff: true,
+      people: [
+        { initial: 0, amount: 500, freq: 'monthly', startYears: 2, returnRate: 7 },
+        { initial: 0, amount: 500, freq: 'monthly', startYears: 2, returnRate: 7 },
+      ],
+    },
   };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -41,6 +48,12 @@
     return over === undefined || over === null || typeof over !== typeof base ? base : over;
   }
   function normalise(s) {
+    // Models saved before investing was per-person: split the household plan in half.
+    if (s && s.invest && !Array.isArray(s.invest.people) && 'amount' in s.invest) {
+      const o = s.invest;
+      const half = { initial: (+o.initial || 0) / 2, amount: (+o.amount || 0) / 2, freq: o.freq || 'monthly', startYears: +o.startYears || 0, returnRate: +o.returnRate || 0 };
+      s = { ...s, invest: { enabled: !!o.enabled, redirectAfterPayoff: o.redirectAfterPayoff !== false, people: [{ ...half }, { ...half }] } };
+    }
     const st = merge(DEFAULTS, s || {});
     st.rates.changes = (s && s.rates && Array.isArray(s.rates.changes) ? s.rates.changes : [])
       .map(c => ({ years: +c.years || 0, rate: +c.rate || 0 }));
@@ -128,12 +141,18 @@
       { initial: st.people[1].offsetInitial, amount: st.people[1].offsetAmount, freq: st.people[1].offsetFreq },
     ];
     const iv = st.invest;
-    const investCfg = (startYears) => ({
-      initial: iv.initial || 0, amount: iv.amount || 0, freq: iv.freq, startYears,
-      returnRate: (iv.returnRate || 0) / 100, redirectAfterPayoff: !!iv.redirectAfterPayoff,
+    const sp = Math.min(100, Math.max(0, st.split || 0)) / 100;
+    const ownPause = (p) => Math.max(0, p.startYears || 0);
+    const investCfg = (startFn) => ({
+      people: iv.people.map((p, i) => ({
+        initial: p.initial || 0, amount: p.amount || 0, freq: p.freq, startYears: startFn(p),
+        returnRate: (p.returnRate || 0) / 100, pauseOffset: i + 1,   // paused money -> own offset
+      })),
+      offsetOwner: [null, 0, 1],
+      split: [sp, 1 - sp],
+      redirectAfterPayoff: !!iv.redirectAfterPayoff,
     });
-    const planInvest = iv.enabled ? investCfg(Math.max(0, iv.startYears || 0))
-      : { initial: 0, amount: 0, freq: 'monthly', startYears: Infinity, returnRate: 0, redirectAfterPayoff: false };
+    const planInvest = iv.enabled ? investCfg(ownPause) : { people: [] };
 
     const sim = (over) => Engine.simulate({ ...base, offsets, strategy: st.strategy, invest: planInvest, ...over });
     const plan = sim({});
@@ -143,9 +162,9 @@
 
     // Investing comparison always uses the Invest inputs, whether or not they're in the plan.
     const invScen = {
-      offsetFirst: sim({ invest: investCfg(Infinity) }),
-      paused: sim({ invest: investCfg(Math.max(0, iv.startYears || 0)) }),
-      fromStart: sim({ invest: investCfg(0) }),
+      offsetFirst: sim({ invest: investCfg(() => Infinity) }),
+      paused: sim({ invest: investCfg(ownPause) }),
+      fromStart: sim({ invest: investCfg(() => 0) }),
     };
 
     const stress = [0, 1, 2, 3].map(d => ({
@@ -382,13 +401,13 @@
     const jointM = Engine.perMonth(state.joint.offsetAmount, state.joint.offsetFreq);
     const ownM = state.people.map(p => Engine.perMonth(p.offsetAmount, p.offsetFreq));
     const iv = state.invest;
-    const invM = iv.enabled ? Engine.perMonth(iv.amount, iv.freq) : 0;
+    const invM = iv.enabled ? iv.people.map(p => Engine.perMonth(p.amount, p.freq)) : [0, 0];
     const rows = [
       ['Loan repayment', repayM * shares[0], repayM * shares[1]],
       ['Joint offset', jointM * shares[0], jointM * shares[1]],
       ['Own offset', ownM[0], ownM[1]],
     ];
-    if (invM) rows.push([iv.startYears > 0 ? `Investing (offset for first ${NUM.format(iv.startYears)} yrs)` : 'Investing', invM * shares[0], invM * shares[1]]);
+    if (invM[0] || invM[1]) rows.push([iv.people.some(p => p.startYears > 0) ? 'Own investing (to own offset while paused)' : 'Own investing', invM[0], invM[1]]);
     const t = $('#cashflowTable');
     const head = el('tr', null, el('th', null, ''), el('th', { class: 'num' }, n[0]), el('th', { class: 'num' }, n[1]), el('th', { class: 'num' }, 'Total'));
     const body = rows.map(r => el('tr', null, el('td', null, r[0]), el('td', { class: 'num' }, money(r[1])), el('td', { class: 'num' }, money(r[2])), el('td', { class: 'num' }, money(r[1] + r[2]))));
@@ -404,7 +423,7 @@
     const n = names();
     const ratePath = st.rates.changes.length ? `${st.rates.changes.length} rate change${st.rates.changes.length > 1 ? 's' : ''}` : 'flat rate';
     const strat = st.strategy === 'payoff' ? 'pay off from offset at the interest-free point' : 'keep offset & pay minimum';
-    const inv = st.invest.enabled ? `investing ${money(st.invest.amount)}/${FREQ_SHORT[st.invest.freq]}${st.invest.startYears > 0 ? ` from year ${NUM.format(st.invest.startYears)}` : ''}` : 'no investing';
+    const inv = st.invest.enabled ? `investing ${st.invest.people.map((p, i) => `${n[i]} ${money(Engine.perMonth(p.amount, p.freq))}/mth${p.startYears > 0 ? ` from yr ${NUM.format(p.startYears)}` : ''}`).join(', ')}` : 'no investing';
     out('overviewSub', `Plan: ${strat} · ${ratePath} · ${inv}.`);
 
     out('statLoan', money(pur.loan));
@@ -654,10 +673,15 @@
   function renderInvest() {
     const { invScen, horizonYears: H } = R;
     const iv = state.invest;
-    const pausedSame = !(iv.startYears > 0);
+    const n = names();
+    const pauses = iv.people.map(p => Math.max(0, +p.startYears || 0));
+    const pausedSame = pauses.every(p => p === 0);
+    const pauseTitle = pauses[0] === pauses[1]
+      ? `Pause ${NUM.format(pauses[0])} yrs, then invest`
+      : `Your pauses (${n[0]} ${NUM.format(pauses[0])} yrs, ${n[1]} ${NUM.format(pauses[1])} yrs)`;
     const defs = [
       { key: 'offsetFirst', title: 'Offset first, invest after', color: '--s-joint', res: invScen.offsetFirst },
-      { key: 'paused', title: `Pause ${NUM.format(iv.startYears || 0)} yrs, then invest`, color: '--s-alt', res: invScen.paused },
+      { key: 'paused', title: pauseTitle, color: '--s-alt', res: invScen.paused },
       { key: 'fromStart', title: 'Invest from day one', color: '--s-p1', res: invScen.fromStart },
     ].filter(d => !(pausedSame && d.key === 'paused'));
     const inPlan = iv.enabled ? (pausedSame ? 'fromStart' : 'paused') : 'offsetFirst';
@@ -675,26 +699,33 @@
           el('dt', null, `Net position, yr ${H}`), el('dd', null, money(s.net)),
           el('dt', null, 'vs offset first'), el('dd', { class: diff > 1 ? 'delta-good' : diff < -1 ? 'delta-bad' : '' }, d.key === 'offsetFirst' ? '–' : signed(diff)),
           el('dt', null, `Investments, yr ${H}`), el('dd', null, money(s.invest)),
+          el('dt', null, `  ${n[0]} / ${n[1]}`), el('dd', null, `${money(s.invests[0] || 0)} / ${money(s.invests[1] || 0)}`),
           el('dt', null, 'Loan closed'), el('dd', null, d.res.payoffDay != null ? whenDay(d.res.payoffDay) : '–'),
           el('dt', null, 'Total interest'), el('dd', null, money(d.res.interestPaid)),
         ));
     }), (() => {
       const ins = el('div', { class: 'insight' });
-      const ret = +iv.returnRate || 0, lr = +state.loan.rate || 0;
+      const lr = +state.loan.rate || 0;
+      const rets = iv.people.map(p => +p.returnRate || 0);
+      const cmp = (x) => (x > lr ? 'above' : x < lr ? 'below' : 'equal to');
       ins.append(
-        `Your expected return (${pct(ret)}) is ${ret > lr ? 'above' : ret < lr ? 'below' : 'equal to'} the loan rate (${pct(lr)}). `,
+        rets[0] === rets[1]
+          ? `Your expected return (${pct(rets[0])}) is ${cmp(rets[0])} the loan rate (${pct(lr)}). `
+          : `Expected returns: ${n[0]} ${pct(rets[0])} (${cmp(rets[0])} the loan rate), ${n[1]} ${pct(rets[1])} (${cmp(rets[1])}); loan rate ${pct(lr)}. `,
         'Over ', el('strong', null, `${H} years`), ` the best result here is “${best.title.toLowerCase()}”. `,
       );
       if (!pausedSame) {
         const cost = atH(invScen.fromStart).net - atH(invScen.paused).net;
-        ins.append(`Pausing for ${NUM.format(iv.startYears)} years ${cost >= 0 ? 'costs' : 'gains'} about ${money(Math.abs(cost))} by year ${H} compared with investing from day one. `);
+        ins.append(`Your pauses ${cost >= 0 ? 'cost' : 'gain'} about ${money(Math.abs(cost))} by year ${H} compared with you both investing from day one. `);
       }
       ins.append('Returns aren’t guaranteed; the offset’s are.');
       return ins;
     })());
 
     const months = H * 12;
-    const markers = (!pausedSame ? [{ x: +iv.startYears, label: 'Investing resumes', color: '--ink-3' }] : []);
+    const markers = pauses[0] === pauses[1]
+      ? (pauses[0] > 0 ? [{ x: pauses[0], label: 'Investing resumes', color: '--ink-3' }] : [])
+      : pauses.map((p, i) => (p > 0 ? { x: p, label: `${n[i]} resumes`, color: '--ink-3' } : null)).filter(Boolean);
     Charts.line('chart-invest', {
       xMax: H, xLabel, markers, legendId: 'legend-invest', yMin: null,
       series: defs.map(d => ({ label: d.title, data: series(d.res, months, s => s.net), color: d.color })),
@@ -706,6 +737,17 @@
         { label: 'Loan', data: series(mixRes, months, s => s.balance), color: '--s-loan' },
         { label: 'Offset & cash', data: series(mixRes, months, s => s.offset + s.cash), color: '--s-joint' },
         { label: 'Investments', data: series(mixRes, months, s => s.invest), color: '--s-invest', fill: 'origin', fillAlpha: 0.1 },
+      ],
+    });
+
+    const pr = invScen[inPlan === 'offsetFirst' ? 'paused' : inPlan];
+    out('investByPersonSub', `${inPlan === 'offsetFirst' ? 'If you used your pause plan' : 'Your plan'}: each person's own investing, plus their share of redirected money.`);
+    Charts.line('chart-investPeople', {
+      xMax: H, xLabel, markers, stacked: true, legendId: 'legend-investPeople',
+      series: [
+        { label: n[0], data: series(pr, months, s => s.invests[0] || 0), color: '--s-p1', edgeColor: '--surface', fill: 'origin', fillAlpha: 0.85, stack: 'i', box: true },
+        { label: n[1], data: series(pr, months, s => s.invests[1] || 0), color: '--s-p2', edgeColor: '--surface', fill: '-1', fillAlpha: 0.85, stack: 'i', box: true },
+        { label: 'Total', data: series(pr, months, s => s.invest), color: '--ink-3', width: 0, stack: 'total', legend: false },
       ],
     });
 

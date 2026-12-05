@@ -41,9 +41,25 @@ close(rise.repaymentHistory[1].repayment, E.pmt(balAt1, 0.0749, 348), 50, 'recal
 close(rise.payoffDay / 365.25, 30, 0.1, 'still 30y term');
 console.log('repayment after +2%:', rise.repaymentHistory[1].repayment.toFixed(2));
 
-// 5. Paused investing sends the money to the offset first.
-const inv = { initial: 0, amount: 1000, freq: 'monthly', startYears: 2, returnRate: 0, redirectAfterPayoff: false };
-const p = E.simulate({ ...base, offsets: [{ initial: 0, amount: 0, freq: 'monthly' }], invest: inv, horizonYears: 30 });
-close(E.at(p.snaps, 1.999, 'offset'), 23000, 1001, 'paused money in offset');
-close(E.at(p.snaps, 3, 'invest'), 12000, 1001, 'investing after pause');
+// 5. Each person's paused investing goes to their own offset; investing starts at their own time.
+const three = [{ initial: 0, amount: 0, freq: 'monthly' }, { initial: 0, amount: 0, freq: 'monthly' }, { initial: 0, amount: 0, freq: 'monthly' }];
+const inv = {
+  people: [
+    { initial: 10000, amount: 1000, freq: 'monthly', startYears: 2, returnRate: 0, pauseOffset: 1 },
+    { initial: 0, amount: 500, freq: 'monthly', startYears: 0, returnRate: 0, pauseOffset: 2 },
+  ],
+  offsetOwner: [null, 0, 1], split: [0.5, 0.5], redirectAfterPayoff: false,
+};
+const p = E.simulate({ ...base, offsets: three, invest: inv, horizonYears: 30 });
+const s1 = E.at(p.snaps, 1.999);
+close(s1.offsets[1], 23000, 1001, 'person 1 paused money in own offset');
+close(s1.offsets[2], 0, 1e-9, 'person 2 not paused');
+close(s1.invests[1], 11500, 501, 'person 2 investing from day one');
+close(E.at(p.snaps, 3).invests[0], 10000 + 12000, 1001, 'person 1 investing after pause');
+
+// 6. Returns compound per person.
+const g = E.simulate({ ...base, principal: 0, offsets: [], horizonYears: 10,
+  invest: { people: [{ initial: 1000, amount: 0, freq: 'monthly', startYears: 0, returnRate: 0.07 }, { initial: 1000, amount: 0, freq: 'monthly', startYears: 0, returnRate: 0.03 }] } });
+close(E.at(g.snaps, 10).invests[0], 1000 * Math.pow(1.07, 10), 5, '7% compounding');
+close(E.at(g.snaps, 10).invests[1], 1000 * Math.pow(1.03, 10), 5, '3% compounding');
 console.log('all engine tests passed');

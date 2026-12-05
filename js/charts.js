@@ -187,7 +187,7 @@
         borderColor: s.edgeColor ? color(s.edgeColor) : c,
         keyColor: c,
         backgroundColor: s.fill ? alpha(c, s.fillAlpha != null ? s.fillAlpha : 0.1) : c,
-        borderWidth: s.width || 2,
+        borderWidth: s.width != null ? s.width : 2,
         borderDash: s.dash || [],
         fill: s.fill || false,
         stack: s.stack || s.label,
