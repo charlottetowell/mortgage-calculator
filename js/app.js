@@ -348,7 +348,7 @@
     // Funding bar: who pays for the total cost.
     const parts = [
       { label: n[0], v: pur.cash[0], c: '--s-p1', dark: true },
-      { label: n[1], v: pur.cash[1], c: '--s-p2', dark: true },
+      { label: n[1], v: pur.cash[1], c: '--s-p2' },
       { label: 'Loan', v: pur.loan, c: '--s-loan' },
     ];
     const tot = parts.reduce((a, p) => a + p.v, 0) || 1;
@@ -464,8 +464,8 @@
       stacked: true,
       legendId: 'legend-split',
       series: [
-        { label: 'Principal', data: yr.map(r => r.principal), color: '--s-loan' },
-        { label: 'Interest', data: yr.map(r => r.interest), color: '--s-alt' },
+        { label: 'Principal', data: yr.map(r => r.principal), color: '--s-joint' },
+        { label: 'Interest', data: yr.map(r => r.interest), color: '--s-loan' },
       ],
     });
 
@@ -529,7 +529,7 @@
       );
     }
     box.replaceChildren(
-      card('keep', 'Keep offset, pay minimum', keep, [], '--s-loan'),
+      card('keep', 'Keep offset, pay minimum', keep, [], '--s-joint'),
       card('payoff', 'Pay off from offset', payoff, [el('dt', null, 'Paid out from offset'), el('dd', null, payoff.lumpSum ? money(payoff.lumpSum) : '–')], '--s-alt'),
       insight,
     );
@@ -542,14 +542,14 @@
       xMax, xLabel, markers, legendId: 'legend-payoffLoan',
       series: [
         { label: 'No offset', data: series(noOffset, months, s => s.balance), color: '--s-base', width: 1.5, dash: [5, 4] },
-        { label: 'Keep offset', data: series(keep, months, s => s.balance), color: '--s-loan' },
+        { label: 'Keep offset', data: series(keep, months, s => s.balance), color: '--s-joint' },
         { label: 'Pay off from offset', data: series(payoff, months, s => s.balance), color: '--s-alt' },
       ],
     });
     Charts.line('chart-payoffCash', {
       xMax, xLabel, markers: markers.slice(0, 1), legendId: 'legend-payoffCash',
       series: [
-        { label: 'Keep offset', data: series(keep, months, s => s.offset + s.cash), color: '--s-loan' },
+        { label: 'Keep offset', data: series(keep, months, s => s.offset + s.cash), color: '--s-joint' },
         { label: 'Pay off from offset', data: series(payoff, months, s => s.offset + s.cash), color: '--s-alt' },
       ],
     });
@@ -656,9 +656,9 @@
     const iv = state.invest;
     const pausedSame = !(iv.startYears > 0);
     const defs = [
-      { key: 'offsetFirst', title: 'Offset first, invest after', color: '--s-loan', res: invScen.offsetFirst },
+      { key: 'offsetFirst', title: 'Offset first, invest after', color: '--s-joint', res: invScen.offsetFirst },
       { key: 'paused', title: `Pause ${NUM.format(iv.startYears || 0)} yrs, then invest`, color: '--s-alt', res: invScen.paused },
-      { key: 'fromStart', title: 'Invest from day one', color: '--s-joint', res: invScen.fromStart },
+      { key: 'fromStart', title: 'Invest from day one', color: '--s-p1', res: invScen.fromStart },
     ].filter(d => !(pausedSame && d.key === 'paused'));
     const inPlan = iv.enabled ? (pausedSame ? 'fromStart' : 'paused') : 'offsetFirst';
     const atH = (res) => Engine.at(res.snaps, H);

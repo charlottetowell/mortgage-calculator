@@ -149,7 +149,8 @@
         x: {
           type: 'linear',
           min: 0,
-          max: cfg.xMax,
+          // round long ranges up to a multiple of 5 so the last tick doesn't collide with 'Yr 25'
+          max: cfg.xMax > 10 ? Math.ceil(cfg.xMax / 5) * 5 : cfg.xMax,
           grid: { display: false },
           border: { color: t.axis },
           ticks: {
