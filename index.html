@@ -1,248 +1,513 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mortgage Calculator</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cousine:ital,wght@0,400;0,700;1,400;1,700&family=Karla:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="globals.css" />
-  <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#8e9e97" />
+  <meta name="description" content="Two-person mortgage planner: deposits, offsets, rate rises, payoff strategy and investing." />
+  <title>Mortgage Planner</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/app.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/charts.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/app.js"></script>
 </head>
-<body>
-  <header>
-    <div class="header-inner">
-      <h1>2 Person<br>Mortgage Calculator</h1>
-      <a href="https://github.com/charlottetowell" class="github-link" target="_blank" rel="noopener noreferrer">
-        <img src="https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/github-white-icon.png" alt="GitHub" class="github-icon">
-        by Charlotte
-      </a>
-    </div>
-  </header>
+<body data-view="setup">
 
-  <div class="body-inner">
-
-  <section class="info-section">
-    <p>
-      <!-- Info Icon -->
-      <svg id="info-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ffffff"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M12 17.75C12.4142 17.75 12.75 17.4142 12.75 17V11C12.75 10.5858 12.4142 10.25 12 10.25C11.5858 10.25 11.25 10.5858 11.25 11V17C11.25 17.4142 11.5858 17.75 12 17.75Z" fill="#ffffff"></path> <path d="M12 7C12.5523 7 13 7.44772 13 8C13 8.55228 12.5523 9 12 9C11.4477 9 11 8.55228 11 8C11 7.44772 11.4477 7 12 7Z" fill="#ffffff"></path> <path fill-rule="evenodd" clip-rule="evenodd" d="M1.25 12C1.25 6.06294 6.06294 1.25 12 1.25C17.9371 1.25 22.75 6.06294 22.75 12C22.75 17.9371 17.9371 22.75 12 22.75C6.06294 22.75 1.25 17.9371 1.25 12ZM12 2.75C6.89137 2.75 2.75 6.89137 2.75 12C2.75 17.1086 6.89137 21.25 12 21.25C17.1086 21.25 21.25 17.1086 21.25 12C21.25 6.89137 17.1086 2.75 12 2.75Z" fill="#ffffff"></path> </g></svg>
-      This calculator is designed for the specific mortgage scenario of:
-      <ul>
-        <li>Two loan holders taking out a joint mortgage</li>
-        <li>Equal joint frequent contributions to an offset account (instead of extra repayments)</li>
-        <li>Individual offset accounts with regular contributions</li>
-      </ul>
-    </p>
-  </section>
-
-  <div class="section-grouped data-inputs">
-
-  <!-- Basic Loan Inputs -->
-  <section id="loan-inputs" class="data-section">
-    <div class="section-title">
-      Mortgage
-      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M5 9.77746V16.2C5 17.8802 5 18.7203 5.32698 19.362C5.6146 19.9265 6.07354 20.3854 6.63803 20.673C7.27976 21 8.11984 21 9.8 21H14.2C15.8802 21 16.7202 21 17.362 20.673C17.9265 20.3854 18.3854 19.9265 18.673 19.362C19 18.7203 19 17.8802 19 16.2V5.00002M21 12L15.5668 5.96399C14.3311 4.59122 13.7133 3.90484 12.9856 3.65144C12.3466 3.42888 11.651 3.42893 11.0119 3.65159C10.2843 3.90509 9.66661 4.59157 8.43114 5.96452L3 12M14 21V15H10V21" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>
-    </div>
-    <div class="data-grid inputs">
-      <div class="input-box">
-        <label>Loan Amount ($)
-          <input type="number" id="loanAmount" value="660000">
-        </label>
-      </div>
-      <div class="input-box">
-        <label>Loan Term (years)
-          <input type="number" id="loanTerm" value="30">
-        </label>
-      </div>
-      <div class="input-box">
-        <label>Interest Rate (%)
-          <input type="number" id="interestRate" step="0.01" value="5.49">
-        </label>
-      </div>
-      <div class="input-box">
-        <label>Repayment Frequency
-          <select id="repaymentFrequency">
-            <option value="weekly" selected>Weekly</option>
-            <option value="fortnightly">Fortnightly</option>
-            <option value="monthly">Monthly</option>
-          </select>
-        </label>
-      </div>
-    </div>
-    <div class="bottom-right inputs"><span id="repaymentResult"></span></div>
-  </section>
-
-  <!-- Joint Offset -->
-  <section id="joint-offset" class="data-section">
-    <div class="section-title">
-      Joint Offset
-      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M4.99993 13C4.99993 14.6484 5.66466 16.1415 6.74067 17.226C6.84445 17.3305 6.89633 17.3828 6.92696 17.4331C6.95619 17.4811 6.9732 17.5224 6.98625 17.5771C6.99993 17.6343 6.99993 17.6995 6.99993 17.8298V20.2C6.99993 20.48 6.99993 20.62 7.05443 20.727C7.10236 20.8211 7.17885 20.8976 7.27293 20.9455C7.37989 21 7.5199 21 7.79993 21H9.69993C9.97996 21 10.12 21 10.2269 20.9455C10.321 20.8976 10.3975 20.8211 10.4454 20.727C10.4999 20.62 10.4999 20.48 10.4999 20.2V19.8C10.4999 19.52 10.4999 19.38 10.5544 19.273C10.6024 19.1789 10.6789 19.1024 10.7729 19.0545C10.8799 19 11.0199 19 11.2999 19H12.6999C12.98 19 13.12 19 13.2269 19.0545C13.321 19.1024 13.3975 19.1789 13.4454 19.273C13.4999 19.38 13.4999 19.52 13.4999 19.8V20.2C13.4999 20.48 13.4999 20.62 13.5544 20.727C13.6024 20.8211 13.6789 20.8976 13.7729 20.9455C13.8799 21 14.0199 21 14.2999 21H16.2C16.48 21 16.62 21 16.727 20.9455C16.8211 20.8976 16.8976 20.8211 16.9455 20.727C17 20.62 17 20.48 17 20.2V19.2243C17 19.0223 17 18.9212 17.0288 18.8401C17.0563 18.7624 17.0911 18.708 17.15 18.6502C17.2114 18.59 17.3155 18.5417 17.5237 18.445C18.5059 17.989 19.344 17.2751 19.9511 16.3902C20.0579 16.2346 20.1112 16.1568 20.1683 16.1108C20.2228 16.0668 20.2717 16.0411 20.3387 16.021C20.4089 16 20.4922 16 20.6587 16H21.2C21.48 16 21.62 16 21.727 15.9455C21.8211 15.8976 21.8976 15.8211 21.9455 15.727C22 15.62 22 15.48 22 15.2V11.7857C22 11.5192 22 11.3859 21.9505 11.283C21.9013 11.181 21.819 11.0987 21.717 11.0495C21.6141 11 21.4808 11 21.2143 11C21.0213 11 20.9248 11 20.8471 10.9738C20.7633 10.9456 20.7045 10.908 20.6437 10.8438C20.5874 10.7842 20.5413 10.6846 20.4493 10.4855C20.1538 9.84622 19.7492 9.26777 19.2593 8.77404C19.1555 8.66945 19.1036 8.61716 19.073 8.56687C19.0437 8.51889 19.0267 8.47759 19.0137 8.42294C19 8.36567 19 8.30051 19 8.17018V7.06058C19 6.70053 19 6.52051 18.925 6.39951C18.8593 6.29351 18.7564 6.21588 18.6365 6.18184C18.4995 6.14299 18.3264 6.19245 17.9802 6.29136L15.6077 6.96922C15.5673 6.98074 15.5472 6.9865 15.5267 6.99054C15.5085 6.99414 15.4901 6.99671 15.4716 6.99826C15.4508 7 15.4298 7 15.3879 7H14.959M4.99993 13C4.99993 10.6959 6.29864 8.6952 8.20397 7.6899M4.99993 13H4C2.89543 13 2 12.1046 2 11C2 10.2597 2.4022 9.61337 3 9.26756M15 6.5C15 8.433 13.433 10 11.5 10C9.567 10 8 8.433 8 6.5C8 4.567 9.567 3 11.5 3C13.433 3 15 4.567 15 6.5Z" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>
-    </div>
-    <div class="data-grid inputs">
-      <div class="input-box">
-        <label>Initial Balance ($)
-          <input type="number" id="jointOffsetInitial" value="0">
-        </label>
-      </div>
-      <div class="input-box">
-        <label><span>Joint Contributions* ($)</span>
-          <input type="number" id="jointOffsetContribution" value="0">
-        </label>
-      </div>
-    </div>
-    <div class="bottom-right inputs">*same freq. as loan</div>
-  </section>
-
-  <!-- Individual Offsets -->
-  <section id="individual-offsets">
-    <section class="data-section">
-      <div class="section-title">
-        Individual Offset 1
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M4.99993 13C4.99993 14.6484 5.66466 16.1415 6.74067 17.226C6.84445 17.3305 6.89633 17.3828 6.92696 17.4331C6.95619 17.4811 6.9732 17.5224 6.98625 17.5771C6.99993 17.6343 6.99993 17.6995 6.99993 17.8298V20.2C6.99993 20.48 6.99993 20.62 7.05443 20.727C7.10236 20.8211 7.17885 20.8976 7.27293 20.9455C7.37989 21 7.5199 21 7.79993 21H9.69993C9.97996 21 10.12 21 10.2269 20.9455C10.321 20.8976 10.3975 20.8211 10.4454 20.727C10.4999 20.62 10.4999 20.48 10.4999 20.2V19.8C10.4999 19.52 10.4999 19.38 10.5544 19.273C10.6024 19.1789 10.6789 19.1024 10.7729 19.0545C10.8799 19 11.0199 19 11.2999 19H12.6999C12.98 19 13.12 19 13.2269 19.0545C13.321 19.1024 13.3975 19.1789 13.4454 19.273C13.4999 19.38 13.4999 19.52 13.4999 19.8V20.2C13.4999 20.48 13.4999 20.62 13.5544 20.727C13.6024 20.8211 13.6789 20.8976 13.7729 20.9455C13.8799 21 14.0199 21 14.2999 21H16.2C16.48 21 16.62 21 16.727 20.9455C16.8211 20.8976 16.8976 20.8211 16.9455 20.727C17 20.62 17 20.48 17 20.2V19.2243C17 19.0223 17 18.9212 17.0288 18.8401C17.0563 18.7624 17.0911 18.708 17.15 18.6502C17.2114 18.59 17.3155 18.5417 17.5237 18.445C18.5059 17.989 19.344 17.2751 19.9511 16.3902C20.0579 16.2346 20.1112 16.1568 20.1683 16.1108C20.2228 16.0668 20.2717 16.0411 20.3387 16.021C20.4089 16 20.4922 16 20.6587 16H21.2C21.48 16 21.62 16 21.727 15.9455C21.8211 15.8976 21.8976 15.8211 21.9455 15.727C22 15.62 22 15.48 22 15.2V11.7857C22 11.5192 22 11.3859 21.9505 11.283C21.9013 11.181 21.819 11.0987 21.717 11.0495C21.6141 11 21.4808 11 21.2143 11C21.0213 11 20.9248 11 20.8471 10.9738C20.7633 10.9456 20.7045 10.908 20.6437 10.8438C20.5874 10.7842 20.5413 10.6846 20.4493 10.4855C20.1538 9.84622 19.7492 9.26777 19.2593 8.77404C19.1555 8.66945 19.1036 8.61716 19.073 8.56687C19.0437 8.51889 19.0267 8.47759 19.0137 8.42294C19 8.36567 19 8.30051 19 8.17018V7.06058C19 6.70053 19 6.52051 18.925 6.39951C18.8593 6.29351 18.7564 6.21588 18.6365 6.18184C18.4995 6.14299 18.3264 6.19245 17.9802 6.29136L15.6077 6.96922C15.5673 6.98074 15.5472 6.9865 15.5267 6.99054C15.5085 6.99414 15.4901 6.99671 15.4716 6.99826C15.4508 7 15.4298 7 15.3879 7H14.959M4.99993 13C4.99993 10.6959 6.29864 8.6952 8.20397 7.6899M4.99993 13H4C2.89543 13 2 12.1046 2 11C2 10.2597 2.4022 9.61337 3 9.26756M15 6.5C15 8.433 13.433 10 11.5 10C9.567 10 8 8.433 8 6.5C8 4.567 9.567 3 11.5 3C13.433 3 15 4.567 15 6.5Z" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>
-      </div>
-      <div class="data-grid inputs">
-        <div class="input-box">
-          <label>Initial Balance ($)
-            <input type="number" id="holder1OffsetInitial" value="0">
-          </label>
-        </div>
-        <div class="input-box">
-          <label><span>Contributions* ($)</span>
-            <input type="number" id="holder1OffsetContribution" value="0">
-          </label>
-        </div>
-      </div>
-      <div class="bottom-right inputs">*same freq. as loan</div>
-    </section>
-    <section class="data-section">
-      <div class="section-title">
-        Individual Offset 2
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M4.99993 13C4.99993 14.6484 5.66466 16.1415 6.74067 17.226C6.84445 17.3305 6.89633 17.3828 6.92696 17.4331C6.95619 17.4811 6.9732 17.5224 6.98625 17.5771C6.99993 17.6343 6.99993 17.6995 6.99993 17.8298V20.2C6.99993 20.48 6.99993 20.62 7.05443 20.727C7.10236 20.8211 7.17885 20.8976 7.27293 20.9455C7.37989 21 7.5199 21 7.79993 21H9.69993C9.97996 21 10.12 21 10.2269 20.9455C10.321 20.8976 10.3975 20.8211 10.4454 20.727C10.4999 20.62 10.4999 20.48 10.4999 20.2V19.8C10.4999 19.52 10.4999 19.38 10.5544 19.273C10.6024 19.1789 10.6789 19.1024 10.7729 19.0545C10.8799 19 11.0199 19 11.2999 19H12.6999C12.98 19 13.12 19 13.2269 19.0545C13.321 19.1024 13.3975 19.1789 13.4454 19.273C13.4999 19.38 13.4999 19.52 13.4999 19.8V20.2C13.4999 20.48 13.4999 20.62 13.5544 20.727C13.6024 20.8211 13.6789 20.8976 13.7729 20.9455C13.8799 21 14.0199 21 14.2999 21H16.2C16.48 21 16.62 21 16.727 20.9455C16.8211 20.8976 16.8976 20.8211 16.9455 20.727C17 20.62 17 20.48 17 20.2V19.2243C17 19.0223 17 18.9212 17.0288 18.8401C17.0563 18.7624 17.0911 18.708 17.15 18.6502C17.2114 18.59 17.3155 18.5417 17.5237 18.445C18.5059 17.989 19.344 17.2751 19.9511 16.3902C20.0579 16.2346 20.1112 16.1568 20.1683 16.1108C20.2228 16.0668 20.2717 16.0411 20.3387 16.021C20.4089 16 20.4922 16 20.6587 16H21.2C21.48 16 21.62 16 21.727 15.9455C21.8211 15.8976 21.8976 15.8211 21.9455 15.727C22 15.62 22 15.48 22 15.2V11.7857C22 11.5192 22 11.3859 21.9505 11.283C21.9013 11.181 21.819 11.0987 21.717 11.0495C21.6141 11 21.4808 11 21.2143 11C21.0213 11 20.9248 11 20.8471 10.9738C20.7633 10.9456 20.7045 10.908 20.6437 10.8438C20.5874 10.7842 20.5413 10.6846 20.4493 10.4855C20.1538 9.84622 19.7492 9.26777 19.2593 8.77404C19.1555 8.66945 19.1036 8.61716 19.073 8.56687C19.0437 8.51889 19.0267 8.47759 19.0137 8.42294C19 8.36567 19 8.30051 19 8.17018V7.06058C19 6.70053 19 6.52051 18.925 6.39951C18.8593 6.29351 18.7564 6.21588 18.6365 6.18184C18.4995 6.14299 18.3264 6.19245 17.9802 6.29136L15.6077 6.96922C15.5673 6.98074 15.5472 6.9865 15.5267 6.99054C15.5085 6.99414 15.4901 6.99671 15.4716 6.99826C15.4508 7 15.4298 7 15.3879 7H14.959M4.99993 13C4.99993 10.6959 6.29864 8.6952 8.20397 7.6899M4.99993 13H4C2.89543 13 2 12.1046 2 11C2 10.2597 2.4022 9.61337 3 9.26756M15 6.5C15 8.433 13.433 10 11.5 10C9.567 10 8 8.433 8 6.5C8 4.567 9.567 3 11.5 3C13.433 3 15 4.567 15 6.5Z" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>
-      </div>
-      <div class="data-grid inputs">
-        <div class="input-box">
-          <label>Initial Balance ($)
-            <input type="number" id="holder2OffsetInitial" value="0">
-          </label>
-        </div>
-        <div class="input-box">
-          <label><span>Contributions* ($)</span>
-            <input type="number" id="holder2OffsetContribution" value="0">
-          </label>
-        </div>
-      </div>
-      <div class="bottom-right inputs">*same freq. as loan</div>
-    </section>
-  </section>
-
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#" aria-label="Mortgage Planner home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-5h4v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Mortgage Planner</span>
+    </a>
+    <button class="model-chip" id="modelChip" type="button" aria-haspopup="dialog" title="Saved models">
+      <span class="model-chip-label">Model</span>
+      <span class="model-chip-name" id="modelName">Untitled model</span>
+      <span class="dirty-dot" id="dirtyDot" title="Unsaved changes" hidden></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <button class="btn btn-primary btn-sm" id="saveBtn" type="button">Save</button>
   </div>
-
-  <div class="summary-divider">Summary</div>
-
-  <div class="section-grouped summary-sections">
-
-  <!--  Summary -->
-  <section class="summary-section">
-    <div class="section-title">
-      Frequent Contributions
-      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M3 9H21M7 3V5M17 3V5M10 14L12 12M12 12L14 14M12 12V18M6.2 21H17.8C18.9201 21 19.4802 21 19.908 20.782C20.2843 20.5903 20.5903 20.2843 20.782 19.908C21 19.4802 21 18.9201 21 17.8V8.2C21 7.07989 21 6.51984 20.782 6.09202C20.5903 5.71569 20.2843 5.40973 19.908 5.21799C19.4802 5 18.9201 5 17.8 5H6.2C5.0799 5 4.51984 5 4.09202 5.21799C3.71569 5.40973 3.40973 5.71569 3.21799 6.09202C3 6.51984 3 7.07989 3 8.2V17.8C3 18.9201 3 19.4802 3.21799 19.908C3.40973 20.2843 3.71569 20.5903 4.09202 20.782C4.51984 21 5.07989 21 6.2 21Z" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>
-    </div>
-    <div class="data-grid outputs">
-      <div class="input-box">
-        <label>Total
-          <div class="value-display" id="totalContributions">$0</div>
-        </label>
-      </div>
-      <div class="input-box">
-        <label>Joint
-          <div class="value-display" id="jointContributions">$0</div>
-        </label>
-      </div>
-      <div class="input-box">
-        <label>Loan Holder 1<br>(joint + individual)
-          <div class="value-display" id="holder1Contrib">$0</div>
-        </label>
-      </div>
-      <div class="input-box">
-        <label>Loan Holder 2<br>(joint + individual)
-          <div class="value-display" id="holder2Contrib">$0</div>
-        </label>
-      </div>
-    </div>
-  </section>
-
-  <section class="summary-section">
-    <div class="section-title">
-      Total Repayments
-      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M12 3V9M12 3L9.5 5.5M12 3L14.5 5.5M5.82333 9.00037C6.2383 9.36683 6.5 9.90285 6.5 10.5C6.5 11.6046 5.60457 12.5 4.5 12.5C3.90285 12.5 3.36683 12.2383 3.00037 11.8233M5.82333 9.00037C5.94144 9 6.06676 9 6.2 9H8M5.82333 9.00037C4.94852 9.00308 4.46895 9.02593 4.09202 9.21799C3.71569 9.40973 3.40973 9.71569 3.21799 10.092C3.02593 10.469 3.00308 10.9485 3.00037 11.8233M3.00037 11.8233C3 11.9414 3 12.0668 3 12.2V17.8C3 17.9332 3 18.0586 3.00037 18.1767M3.00037 18.1767C3.36683 17.7617 3.90285 17.5 4.5 17.5C5.60457 17.5 6.5 18.3954 6.5 19.5C6.5 20.0971 6.2383 20.6332 5.82333 20.9996M3.00037 18.1767C3.00308 19.0515 3.02593 19.5311 3.21799 19.908C3.40973 20.2843 3.71569 20.5903 4.09202 20.782C4.46895 20.9741 4.94852 20.9969 5.82333 20.9996M5.82333 20.9996C5.94144 21 6.06676 21 6.2 21H17.8C17.9332 21 18.0586 21 18.1767 20.9996M21 18.1771C20.6335 17.7619 20.0973 17.5 19.5 17.5C18.3954 17.5 17.5 18.3954 17.5 19.5C17.5 20.0971 17.7617 20.6332 18.1767 20.9996M21 18.1771C21.0004 18.0589 21 17.9334 21 17.8V12.2C21 12.0668 21 11.9414 20.9996 11.8233M21 18.1771C20.9973 19.0516 20.974 19.5311 20.782 19.908C20.5903 20.2843 20.2843 20.5903 19.908 20.782C19.5311 20.9741 19.0515 20.9969 18.1767 20.9996M20.9996 11.8233C20.6332 12.2383 20.0971 12.5 19.5 12.5C18.3954 12.5 17.5 11.6046 17.5 10.5C17.5 9.90285 17.7617 9.36683 18.1767 9.00037M20.9996 11.8233C20.9969 10.9485 20.9741 10.469 20.782 10.092C20.5903 9.71569 20.2843 9.40973 19.908 9.21799C19.5311 9.02593 19.0515 9.00308 18.1767 9.00037M18.1767 9.00037C18.0586 9 17.9332 9 17.8 9H16M14 15C14 16.1046 13.1046 17 12 17C10.8954 17 10 16.1046 10 15C10 13.8954 10.8954 13 12 13C13.1046 13 14 13.8954 14 15Z" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>
-    </div>
-    <div class="data-grid outputs">
-      <div class="input-box">
-        <label>Total Repayments
-          <div class="value-display" id="totalRepayments">$0</div>
-        </label>
-      </div>
-      <div class="input-box">
-        <label>Interest Paid
-          <div class="value-display" id="totalInterest">$0</div>
-        </label>
-      </div>
-      <div class="input-box">
-        <label>Offset Interest Savings
-          <div class="value-display" id="savings">$0</div>
-        </label>
-      </div>
-      <div class="input-box">
-        <label>Interest-Free Point
-          <div class="value-display" id="interestFreePoint">N/A</div>
-        </label>
-      </div>
-      <div class="input-box">
-        <label>Loan Paid Off In
-          <div class="value-display" id="loanDuration">0 years</div>
-        </label>
-      </div>
-      <div class="input-box">
-        <label>Years Saved
-          <div class="value-display" id="yearsSaved">0</div>
-        </label>
-      </div>
-    </div>
-  </section>
-
-  <!-- Charts -->
-  <section class="summary-section">
-    <div class="section-title">
-      Loan Balance Over Time
-      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M21 21H7.8C6.11984 21 5.27976 21 4.63803 20.673C4.07354 20.3854 3.6146 19.9265 3.32698 19.362C3 18.7202 3 17.8802 3 16.2V3M7 7L12 13L16 9L21 15" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>
-    </div>
-    <div class="data-display">
-      <div class="chart-container">
-        <div class="chart-box">
-          <canvas id="loanChart"></canvas>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="summary-section">
-    <div class="section-title">
-      Offset Balance Over Time
-      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M21 21H6.2C5.07989 21 4.51984 21 4.09202 20.782C3.71569 20.5903 3.40973 20.2843 3.21799 19.908C3 19.4802 3 18.9201 3 17.8V3M7 15L12 9L16 13L21 7" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>
-    </div>
-    <div class="data-display">
-      <div class="chart-container">
-        <div class="chart-box">
-          <canvas id="offsetChart"></canvas>
-        </div>
-      </div>
-    </div>
-  </section>
-
+  <!-- Always-visible headline numbers -->
+  <div class="kpi-strip" aria-live="polite">
+    <div class="kpi"><span class="kpi-label">Repayment</span><span class="kpi-value" data-out="kpiRepayment">–</span></div>
+    <div class="kpi"><span class="kpi-label">Interest-free</span><span class="kpi-value" data-out="kpiInterestFree">–</span></div>
+    <div class="kpi"><span class="kpi-label">Debt-free</span><span class="kpi-value" data-out="kpiDebtFree">–</span></div>
+    <div class="kpi"><span class="kpi-label">Interest saved</span><span class="kpi-value" data-out="kpiSaved">–</span></div>
   </div>
+</header>
 
-  <script src="main.js"></script>
-</div>
+<nav class="tabs" role="tablist" aria-label="Views">
+  <button class="tab tab-setup" role="tab" data-view="setup" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="6" r="2" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="10" cy="12" r="2" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="18" cy="18" r="2" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+    <span>Setup</span>
+  </button>
+  <button class="tab" role="tab" data-view="overview" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Overview</span>
+  </button>
+  <button class="tab" role="tab" data-view="payoff" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 10l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="rotate(180 12 12)"/></svg>
+    <span>Payoff</span>
+  </button>
+  <button class="tab" role="tab" data-view="rates" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <span>Rates</span>
+  </button>
+  <button class="tab" role="tab" data-view="invest" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Invest</span>
+  </button>
+</nav>
+
+<main class="layout">
+
+  <!-- ===================== SETUP ===================== -->
+  <section class="view" id="view-setup" aria-labelledby="h-setup">
+    <h2 class="view-title" id="h-setup">Setup</h2>
+
+    <details class="card" open>
+      <summary class="card-head"><span class="card-title">Property &amp; deposit</span><span class="card-meta" data-out="loanAmountShort"></span></summary>
+      <div class="card-body">
+        <div class="grid-2">
+          <label class="field">
+            <span class="field-label">Offer / purchase price</span>
+            <span class="input-wrap"><span class="affix">$</span><input data-bind="purchase.price" data-type="money" inputmode="decimal" /></span>
+          </label>
+          <label class="field">
+            <span class="field-label">Stamp duty</span>
+            <span class="input-wrap"><span class="affix">$</span><input data-bind="purchase.stampDuty" data-type="money" inputmode="decimal" /></span>
+          </label>
+          <label class="field">
+            <span class="field-label">Other costs <small>(legal, inspections, fees)</small></span>
+            <span class="input-wrap"><span class="affix">$</span><input data-bind="purchase.otherCosts" data-type="money" inputmode="decimal" /></span>
+          </label>
+          <label class="field">
+            <span class="field-label">LMI <small>(if LVR &gt; 80%)</small></span>
+            <span class="input-wrap"><span class="affix">$</span><input data-bind="purchase.lmi" data-type="money" inputmode="decimal" /></span>
+          </label>
+        </div>
+
+        <div class="subhead">Cash each person puts in</div>
+        <div class="grid-2">
+          <label class="field">
+            <span class="field-label" data-out="p1CashLabel">Person 1</span>
+            <span class="input-wrap"><span class="affix">$</span><input data-bind="people.0.cash" data-type="money" inputmode="decimal" /></span>
+          </label>
+          <label class="field">
+            <span class="field-label" data-out="p2CashLabel">Person 2</span>
+            <span class="input-wrap"><span class="affix">$</span><input data-bind="people.1.cash" data-type="money" inputmode="decimal" /></span>
+          </label>
+        </div>
+
+        <div class="funding" aria-label="How the purchase is funded">
+          <div class="segbar" id="fundingBar"></div>
+          <ul class="legend" id="fundingLegend"></ul>
+        </div>
+
+        <dl class="facts">
+          <div><dt>Total cost</dt><dd data-out="totalCost">–</dd></div>
+          <div><dt>Deposit (after costs)</dt><dd data-out="deposit">–</dd></div>
+          <div><dt>Loan amount</dt><dd data-out="loanAmount">–</dd></div>
+          <div><dt>LVR</dt><dd><span data-out="lvr">–</span> <span class="badge" data-out="lvrBadge" hidden></span></dd></div>
+        </dl>
+
+        <label class="field field-inline">
+          <input type="checkbox" data-bind="purchase.useOverride" data-type="bool" />
+          <span>Use a specific loan amount instead</span>
+        </label>
+        <label class="field" data-show-if="purchase.useOverride">
+          <span class="field-label">Loan amount</span>
+          <span class="input-wrap"><span class="affix">$</span><input data-bind="purchase.loanOverride" data-type="money" inputmode="decimal" /></span>
+        </label>
+      </div>
+    </details>
+
+    <details class="card" open>
+      <summary class="card-head"><span class="card-title">Loan</span><span class="card-meta" data-out="loanMeta"></span></summary>
+      <div class="card-body">
+        <div class="grid-2">
+          <label class="field">
+            <span class="field-label">Interest rate (today)</span>
+            <span class="input-wrap"><input data-bind="loan.rate" data-type="number" inputmode="decimal" step="0.01" /><span class="affix">% p.a.</span></span>
+          </label>
+          <label class="field">
+            <span class="field-label">Loan term</span>
+            <span class="input-wrap"><input data-bind="loan.termYears" data-type="number" inputmode="numeric" /><span class="affix">years</span></span>
+          </label>
+        </div>
+        <div class="field">
+          <span class="field-label">Repayment frequency</span>
+          <div class="seg" data-bind="loan.freq" role="radiogroup" aria-label="Repayment frequency">
+            <button type="button" data-value="weekly">Weekly</button>
+            <button type="button" data-value="fortnightly">Fortnightly</button>
+            <button type="button" data-value="monthly">Monthly</button>
+          </div>
+        </div>
+        <div class="field" data-hide-if="loan.freq=monthly">
+          <span class="field-label">How your lender sets weekly/fortnightly repayments</span>
+          <div class="seg" data-bind="loan.method" role="radiogroup" aria-label="Repayment method">
+            <button type="button" data-value="standard">Monthly × 12 ÷ periods</button>
+            <button type="button" data-value="accelerated">Monthly ÷ 2 or ÷ 4</button>
+          </div>
+          <p class="hint">The second option (“accelerated”) adds roughly one extra monthly repayment a year.</p>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span class="field-label">Settlement date</span>
+            <input data-bind="loan.start" data-type="date" type="date" />
+          </label>
+          <div class="field">
+            <span class="field-label">Minimum repayment</span>
+            <div class="readout" data-out="minRepayment">–</div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="card" open>
+      <summary class="card-head"><span class="card-title">People &amp; offsets</span><span class="card-meta" data-out="offsetMeta"></span></summary>
+      <div class="card-body">
+        <div class="grid-2">
+          <label class="field">
+            <span class="field-label">Person 1 name</span>
+            <input data-bind="people.0.name" data-type="text" maxlength="24" />
+          </label>
+          <label class="field">
+            <span class="field-label">Person 2 name</span>
+            <input data-bind="people.1.name" data-type="text" maxlength="24" />
+          </label>
+        </div>
+
+        <div class="offset-block">
+          <div class="offset-head"><span class="swatch" style="--c: var(--s-joint)"></span>Joint offset</div>
+          <div class="grid-3">
+            <label class="field"><span class="field-label">Starting balance</span>
+              <span class="input-wrap"><span class="affix">$</span><input data-bind="joint.offsetInitial" data-type="money" inputmode="decimal" /></span></label>
+            <label class="field"><span class="field-label">Regular deposit</span>
+              <span class="input-wrap"><span class="affix">$</span><input data-bind="joint.offsetAmount" data-type="money" inputmode="decimal" /></span></label>
+            <label class="field"><span class="field-label">Every</span>
+              <select data-bind="joint.offsetFreq" data-type="select"><option value="weekly">Week</option><option value="fortnightly">Fortnight</option><option value="monthly">Month</option></select></label>
+          </div>
+        </div>
+        <div class="offset-block">
+          <div class="offset-head"><span class="swatch" style="--c: var(--s-p1)"></span><span><span data-out="p1Name">Person 1</span>’s offset</span></div>
+          <div class="grid-3">
+            <label class="field"><span class="field-label">Starting balance</span>
+              <span class="input-wrap"><span class="affix">$</span><input data-bind="people.0.offsetInitial" data-type="money" inputmode="decimal" /></span></label>
+            <label class="field"><span class="field-label">Regular deposit</span>
+              <span class="input-wrap"><span class="affix">$</span><input data-bind="people.0.offsetAmount" data-type="money" inputmode="decimal" /></span></label>
+            <label class="field"><span class="field-label">Every</span>
+              <select data-bind="people.0.offsetFreq" data-type="select"><option value="weekly">Week</option><option value="fortnightly">Fortnight</option><option value="monthly">Month</option></select></label>
+          </div>
+        </div>
+        <div class="offset-block">
+          <div class="offset-head"><span class="swatch" style="--c: var(--s-p2)"></span><span><span data-out="p2Name">Person 2</span>’s offset</span></div>
+          <div class="grid-3">
+            <label class="field"><span class="field-label">Starting balance</span>
+              <span class="input-wrap"><span class="affix">$</span><input data-bind="people.1.offsetInitial" data-type="money" inputmode="decimal" /></span></label>
+            <label class="field"><span class="field-label">Regular deposit</span>
+              <span class="input-wrap"><span class="affix">$</span><input data-bind="people.1.offsetAmount" data-type="money" inputmode="decimal" /></span></label>
+            <label class="field"><span class="field-label">Every</span>
+              <select data-bind="people.1.offsetFreq" data-type="select"><option value="weekly">Week</option><option value="fortnightly">Fortnight</option><option value="monthly">Month</option></select></label>
+          </div>
+        </div>
+
+        <label class="field">
+          <span class="field-label">Split of joint costs (repayments, joint offset, investing): <strong data-out="splitLabel">50 / 50</strong></span>
+          <input type="range" min="0" max="100" step="5" data-bind="split" data-type="number" aria-label="Person 1 share of joint costs (%)" />
+          <span class="range-ends"><span data-out="p1Name">Person 1</span><button type="button" class="link-btn" id="splitByDeposit">Match deposit share</button><span data-out="p2Name">Person 2</span></span>
+        </label>
+      </div>
+    </details>
+
+    <section class="card">
+      <div class="card-head static"><span class="card-title">Monthly cash flow per person</span></div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table class="table" id="cashflowTable"></table>
+        </div>
+        <p class="hint">Weekly and fortnightly amounts are converted to a monthly average (× 52 ÷ 12, × 26 ÷ 12).</p>
+      </div>
+    </section>
+  </section>
+
+  <!-- ===================== OVERVIEW ===================== -->
+  <section class="view" id="view-overview" aria-labelledby="h-overview">
+    <h2 class="view-title" id="h-overview">Overview</h2>
+    <p class="view-sub" data-out="overviewSub"></p>
+
+    <div class="stats">
+      <div class="stat"><span class="stat-label">Loan amount</span><span class="stat-value" data-out="statLoan">–</span><span class="stat-note" data-out="statLvr"></span></div>
+      <div class="stat"><span class="stat-label">Min. repayment</span><span class="stat-value" data-out="statRepayment">–</span><span class="stat-note" data-out="statRepaymentNote"></span></div>
+      <div class="stat"><span class="stat-label">Interest-free point</span><span class="stat-value" data-out="statIF">–</span><span class="stat-note" data-out="statIFNote"></span></div>
+      <div class="stat"><span class="stat-label">Loan closed</span><span class="stat-value" data-out="statPayoff">–</span><span class="stat-note" data-out="statPayoffNote"></span></div>
+      <div class="stat"><span class="stat-label">Total interest</span><span class="stat-value" data-out="statInterest">–</span><span class="stat-note" data-out="statInterestNote"></span></div>
+      <div class="stat"><span class="stat-label">Interest saved by offsets</span><span class="stat-value" data-out="statSaved">–</span><span class="stat-note" data-out="statSavedNote"></span></div>
+    </div>
+
+    <article class="card chart-card">
+      <div class="card-head static"><span class="card-title">Loan vs offset balance</span></div>
+      <p class="chart-sub">Where the offset line crosses the loan line you stop paying interest.</p>
+      <ul class="legend" id="legend-loanOffset"></ul>
+      <div class="chart-box"><canvas id="chart-loanOffset" role="img" aria-label="Loan and offset balances over time"></canvas></div>
+    </article>
+
+    <article class="card chart-card">
+      <div class="card-head static"><span class="card-title">Offset accounts</span></div>
+      <p class="chart-sub">Who holds the cash sitting against the loan.</p>
+      <ul class="legend" id="legend-offsets"></ul>
+      <div class="chart-box"><canvas id="chart-offsets" role="img" aria-label="Offset balances by account over time"></canvas></div>
+    </article>
+
+    <article class="card chart-card">
+      <div class="card-head static"><span class="card-title">Where each year’s repayments go</span></div>
+      <p class="chart-sub" data-out="splitSub">Interest vs principal per loan year.</p>
+      <ul class="legend" id="legend-split"></ul>
+      <div class="chart-box"><canvas id="chart-split" role="img" aria-label="Interest and principal paid per year"></canvas></div>
+    </article>
+
+    <details class="card">
+      <summary class="card-head"><span class="card-title">Year-by-year table</span></summary>
+      <div class="card-body"><div class="table-wrap"><table class="table table-num" id="yearTable"></table></div></div>
+    </details>
+  </section>
+
+  <!-- ===================== PAYOFF ===================== -->
+  <section class="view" id="view-payoff" aria-labelledby="h-payoff">
+    <h2 class="view-title" id="h-payoff">At the interest-free point</h2>
+    <p class="view-sub">Once your offsets match the loan you pay no interest. You can then either keep the cash in the offset and carry on with the minimum repayments, or use it to pay the loan out.</p>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="field">
+          <span class="field-label">Strategy used across the planner</span>
+          <div class="seg seg-lg" data-bind="strategy" role="radiogroup" aria-label="Payoff strategy">
+            <button type="button" data-value="keep">Keep offset, pay minimum</button>
+            <button type="button" data-value="payoff">Pay off from offset</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span class="field-label">Interest on cash once the loan is gone</span>
+            <span class="input-wrap"><input data-bind="savingsRate" data-type="number" inputmode="decimal" step="0.1" /><span class="affix">% p.a.</span></span>
+          </label>
+          <div class="field">
+            <span class="field-label">Compare at year</span>
+            <span class="input-wrap"><input data-bind="horizonYears" data-type="number" inputmode="numeric" /><span class="affix">years</span></span>
+          </div>
+        </div>
+        <p class="hint">A savings account pays taxable interest; money in an offset earns nothing once it exceeds the loan. With 0% here, both paths leave you with the same net position.</p>
+      </div>
+    </div>
+
+    <div class="compare" id="payoffCompare"></div>
+
+    <article class="card chart-card">
+      <div class="card-head static"><span class="card-title">Loan balance</span></div>
+      <ul class="legend" id="legend-payoffLoan"></ul>
+      <div class="chart-box"><canvas id="chart-payoffLoan" role="img" aria-label="Loan balance under each strategy"></canvas></div>
+    </article>
+
+    <article class="card chart-card">
+      <div class="card-head static"><span class="card-title">Cash you can get at</span></div>
+      <p class="chart-sub">Offset plus savings (excludes investments). Keeping the offset keeps your cash accessible.</p>
+      <ul class="legend" id="legend-payoffCash"></ul>
+      <div class="chart-box"><canvas id="chart-payoffCash" role="img" aria-label="Accessible cash under each strategy"></canvas></div>
+    </article>
+  </section>
+
+  <!-- ===================== RATES ===================== -->
+  <section class="view" id="view-rates" aria-labelledby="h-rates">
+    <h2 class="view-title" id="h-rates">Interest rate scenarios</h2>
+    <p class="view-sub">Build a rate path from today’s rate. It’s applied across the whole planner.</p>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="field">
+          <span class="field-label">Quick paths <small>(relative to <span data-out="baseRate">today’s rate</span>)</small></span>
+          <div class="chips" id="ratePresets"></div>
+        </div>
+        <div class="field">
+          <span class="field-label">Rate changes</span>
+          <div class="rate-rows" id="rateRows"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="addRate">+ Add a change</button>
+        </div>
+        <div class="field">
+          <span class="field-label">When the rate changes, the lender…</span>
+          <div class="seg" data-bind="rates.onChange" role="radiogroup" aria-label="Repayment behaviour on rate change">
+            <button type="button" data-value="recalc">Recalculates repayments</button>
+            <button type="button" data-value="keepHigher">Recalculates, we never pay less</button>
+          </div>
+          <p class="hint">Keeping repayments up when rates fall is an easy way to finish sooner.</p>
+        </div>
+      </div>
+    </div>
+
+    <article class="card chart-card">
+      <div class="card-head static"><span class="card-title">Rate path</span></div>
+      <div class="chart-box chart-box-sm"><canvas id="chart-rate" role="img" aria-label="Interest rate over time"></canvas></div>
+    </article>
+
+    <article class="card chart-card">
+      <div class="card-head static"><span class="card-title">Minimum repayment</span></div>
+      <p class="chart-sub" data-out="repaymentSub"></p>
+      <div class="chart-box chart-box-sm"><canvas id="chart-repayment" role="img" aria-label="Minimum repayment over time"></canvas></div>
+    </article>
+
+    <article class="card">
+      <div class="card-head static"><span class="card-title">Stress test</span></div>
+      <p class="chart-sub">What if rates jumped straight away and stayed there? Banks assess you at about +3%. Higher rates mean higher minimum repayments, and with offsets doing the interest-cutting, that extra money can close the loan sooner. The cost shows up in your monthly budget.</p>
+      <div class="card-body"><div class="table-wrap"><table class="table table-num" id="stressTable"></table></div></div>
+      <ul class="legend" id="legend-stress"></ul>
+      <div class="chart-box"><canvas id="chart-stress" role="img" aria-label="Loan balance under different rates"></canvas></div>
+    </article>
+  </section>
+
+  <!-- ===================== INVEST ===================== -->
+  <section class="view" id="view-invest" aria-labelledby="h-invest">
+    <h2 class="view-title" id="h-invest">Investing vs paying down</h2>
+    <p class="view-sub">Each of you can invest separately, with your own balance, amount, pause and expected return. While someone’s investing is paused, that money goes into their own offset instead.</p>
+
+    <div class="card">
+      <div class="card-body">
+        <label class="field field-inline">
+          <input type="checkbox" data-bind="invest.enabled" data-type="bool" />
+          <span>Include investing in the plan</span>
+        </label>
+        <div class="offset-block">
+          <div class="offset-head"><span class="swatch" style="--c: var(--s-p1)"></span><span><span data-out="p1Name">Person 1</span>’s investing</span></div>
+          <div class="grid-2">
+            <label class="field">
+              <span class="field-label">Already invested</span>
+              <span class="input-wrap"><span class="affix">$</span><input data-bind="invest.people.0.initial" data-type="money" inputmode="decimal" /></span>
+            </label>
+            <label class="field">
+              <span class="field-label">Return <small>(after tax, p.a.)</small></span>
+              <span class="input-wrap"><input data-bind="invest.people.0.returnRate" data-type="number" inputmode="decimal" step="0.1" /><span class="affix">% p.a.</span></span>
+            </label>
+          </div>
+          <div class="grid-3" style="margin-top:12px">
+            <label class="field">
+              <span class="field-label">Invest</span>
+              <span class="input-wrap"><span class="affix">$</span><input data-bind="invest.people.0.amount" data-type="money" inputmode="decimal" /></span>
+            </label>
+            <label class="field"><span class="field-label">Every</span>
+              <select data-bind="invest.people.0.freq" data-type="select"><option value="weekly">Week</option><option value="fortnightly">Fortnight</option><option value="monthly">Month</option></select></label>
+            <label class="field">
+              <span class="field-label">Pause first</span>
+              <span class="input-wrap"><input data-bind="invest.people.0.startYears" data-type="number" inputmode="decimal" step="0.5" /><span class="affix">yrs</span></span>
+            </label>
+          </div>
+        </div>
+        <div class="offset-block">
+          <div class="offset-head"><span class="swatch" style="--c: var(--s-p2)"></span><span><span data-out="p2Name">Person 2</span>’s investing</span></div>
+          <div class="grid-2">
+            <label class="field">
+              <span class="field-label">Already invested</span>
+              <span class="input-wrap"><span class="affix">$</span><input data-bind="invest.people.1.initial" data-type="money" inputmode="decimal" /></span>
+            </label>
+            <label class="field">
+              <span class="field-label">Return <small>(after tax, p.a.)</small></span>
+              <span class="input-wrap"><input data-bind="invest.people.1.returnRate" data-type="number" inputmode="decimal" step="0.1" /><span class="affix">% p.a.</span></span>
+            </label>
+          </div>
+          <div class="grid-3" style="margin-top:12px">
+            <label class="field">
+              <span class="field-label">Invest</span>
+              <span class="input-wrap"><span class="affix">$</span><input data-bind="invest.people.1.amount" data-type="money" inputmode="decimal" /></span>
+            </label>
+            <label class="field"><span class="field-label">Every</span>
+              <select data-bind="invest.people.1.freq" data-type="select"><option value="weekly">Week</option><option value="fortnightly">Fortnight</option><option value="monthly">Month</option></select></label>
+            <label class="field">
+              <span class="field-label">Pause first</span>
+              <span class="input-wrap"><input data-bind="invest.people.1.startYears" data-type="number" inputmode="decimal" step="0.5" /><span class="affix">yrs</span></span>
+            </label>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:4px">
+          <div class="field">
+            <span class="field-label">Offset “return” <small>(tax-free)</small></span>
+            <div class="readout" data-out="offsetReturn">–</div>
+          </div>
+        </div>
+        <label class="field field-inline">
+          <input type="checkbox" data-bind="invest.redirectAfterPayoff" data-type="bool" />
+          <span>Once the offsets cover the loan, invest everything that used to go to it <small>(shared money split by your joint-cost split)</small></span>
+        </label>
+        <p class="hint">Every dollar in the offset “earns” the loan rate, tax-free and risk-free. Investing only wins if the after-tax return beats it over your timeframe.</p>
+      </div>
+    </div>
+
+    <div class="compare" id="investCompare"></div>
+
+    <article class="card chart-card">
+      <div class="card-head static"><span class="card-title">Net position</span></div>
+      <p class="chart-sub">Offset + savings + investments − loan. Excludes the property itself.</p>
+      <ul class="legend" id="legend-invest"></ul>
+      <div class="chart-box"><canvas id="chart-invest" role="img" aria-label="Net position under each investing approach"></canvas></div>
+    </article>
+
+    <article class="card chart-card">
+      <div class="card-head static"><span class="card-title">Your plan: where the money sits</span></div>
+      <ul class="legend" id="legend-investMix"></ul>
+      <div class="chart-box"><canvas id="chart-investMix" role="img" aria-label="Investments, cash and loan over time"></canvas></div>
+    </article>
+
+    <article class="card chart-card">
+      <div class="card-head static"><span class="card-title">Investments by person</span></div>
+      <p class="chart-sub" data-out="investByPersonSub"></p>
+      <ul class="legend" id="legend-investPeople"></ul>
+      <div class="chart-box"><canvas id="chart-investPeople" role="img" aria-label="Each person's investment balance over time"></canvas></div>
+    </article>
+
+    <details class="card">
+      <summary class="card-head"><span class="card-title">Milestones table</span></summary>
+      <div class="card-body"><div class="table-wrap"><table class="table table-num" id="investTable"></table></div></div>
+    </details>
+  </section>
+
+  <footer class="foot">
+    <p>Estimates only, not financial advice. Interest accrues daily and is charged monthly; repayments follow standard P&amp;I amortisation. Your models are stored only in this browser.</p>
+    <p><a href="https://github.com/charlottetowell/mortgage-calculator" target="_blank" rel="noopener noreferrer">Source on GitHub</a></p>
+  </footer>
+</main>
+
+<!-- ===================== MODELS SHEET ===================== -->
+<dialog class="sheet" id="modelsDialog" aria-labelledby="h-models">
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <h2 id="h-models">Models</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <label class="field">
+      <span class="field-label">Current model name</span>
+      <input id="modelNameInput" maxlength="60" placeholder="e.g. Brunswick – 5.49% – invest from yr 2" />
+    </label>
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="mSave">Save</button>
+      <button type="button" class="btn" id="mSaveAs">Save as new</button>
+      <button type="button" class="btn" id="mNew">New blank</button>
+    </div>
+    <div class="subhead">Saved in this browser</div>
+    <ul class="model-list" id="modelList"></ul>
+    <div class="subhead">Move between devices</div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-ghost" id="mShare">Copy share link</button>
+      <button type="button" class="btn btn-ghost" id="mExport">Export all (.json)</button>
+      <label class="btn btn-ghost">Import .json<input type="file" accept="application/json,.json" id="mImport" hidden /></label>
+    </div>
+    <p class="hint">A share link contains the model’s numbers in the URL itself; nothing is uploaded anywhere.</p>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
